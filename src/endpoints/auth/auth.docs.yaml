@@ -1,0 +1,15 @@
+/auth/login:
+  post:
+    summary: Sign in
+    tags: [Staff]
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              email: { type: string }
+              password: { type: string }
+    responses:
+      '200': { description: Access token and account }
+      '401': { description: Email or password not right }

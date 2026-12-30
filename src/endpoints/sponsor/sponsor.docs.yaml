@@ -1,0 +1,45 @@
+/public/sponsors:
+  post:
+    summary: Ask for the sponsor details
+    tags: [Website]
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              tier: { type: string }
+              brand: { type: string }
+              email: { type: string }
+    responses:
+      '201': { description: Saved }
+      '200': { description: Already saved }
+      '400': { description: Details not valid }
+/sponsors:
+  get:
+    summary: List enquiries
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - { name: status, in: query, schema: { type: string } }
+      - { name: page, in: query, schema: { type: integer } }
+      - { name: pageSize, in: query, schema: { type: integer } }
+    responses:
+      '200': { description: Enquiries }
+/sponsors/{id}:
+  put:
+    summary: Mark as contacted or closed
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status: { type: string, enum: [new, contacted, closed] }
+    responses:
+      '200': { description: The enquiry }
+      '404': { description: Not found }

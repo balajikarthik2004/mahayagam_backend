@@ -1,0 +1,15 @@
+openapi: 3.0.0
+info:
+  title: Mahayagam 2.0 booking service
+  version: 1.0.0
+  description: >
+    Pass bookings, Razorpay payments, WhatsApp passes, the gate, and sponsor
+    enquiries. Amounts are in paise.
+servers:
+  - url: /
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

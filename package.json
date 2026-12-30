@@ -1,0 +1,72 @@
+{
+  "name": "mahayagam-booking-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pass bookings, Razorpay payments, WhatsApp passes and gate check-in for Mahayagam 2.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "nodemon",
+    "db": "node scripts/dev-db.mjs",
+    "keys": "node scripts/create-keys.mjs",
+    "create-staff": "node -r ./env/config.js -r ts-node/register/transpile-only -r tsconfig-paths/register src/scripts/createStaff.ts",
+    "build": "rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-assets.js",
+    "start": "node -r ./env/config.js ./dist/index.js",
+    "test": "npm run test:unit && npm run test:api",
+    "test:unit": "mocha \"src/**/*.test.ts\"",
+    "test:api": "node scripts/test.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ./src ./test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "node-server-engine": "^2.8.1",
+    "qrcode-generator": "^2.0.4",
+    "sequelize": "^6.37.8",
+    "sequelize-typescript": "^2.1.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/chai": "^4.3.20",
+    "@types/chai-as-promised": "^7.1.8",
+    "@types/express": "^5.0.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.5",
+    "chai": "^4.5.0",
+    "chai-as-promised": "^7.1.2",
+    "embedded-postgres": "18.1.0-beta.15",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "mocha": "^12.0.3",
+    "nodemon": "^3.1.9",
+    "prettier": "^3.4.2",
+    "rimraf": "^6.0.1",
+    "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.10",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1"
+  },
+  "overrides": {
+    "sequelize": {
+      "uuid": "^11.1.1"
+    },
+    "@rushstack/node-core-library": {
+      "semver": "^7.8.6"
+    },
+    "mocha": {
+      "glob": "^15.0.19",
+      "minimatch": "^11.0.30"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

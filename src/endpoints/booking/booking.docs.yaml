@@ -1,0 +1,147 @@
+/public/bookings:
+  post:
+    summary: Book a pass and open its payment
+    tags: [Website]
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              requestKey: { type: string, format: uuid }
+              pass: { type: string, enum: [deepam, rudra, maha] }
+              quantity: { type: integer, minimum: 1, maximum: 10 }
+              name: { type: string }
+              phone: { type: string }
+    responses:
+      '201': { description: Booked }
+      '200': { description: Already booked with this request key }
+      '400': { description: Details not valid }
+      '409': { description: Same key with other details, or booking closed }
+      '503': { description: Payments not available }
+/public/bookings/{reference}:
+  get:
+    summary: A booking, without contact details
+    tags: [Website]
+    parameters:
+      - {
+          name: reference,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid }
+        }
+    responses:
+      '200': { description: The booking }
+      '404': { description: Not found }
+/public/bookings/{reference}/verify:
+  post:
+    summary: What Razorpay Checkout returned
+    tags: [Website]
+    parameters:
+      - {
+          name: reference,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid }
+        }
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              razorpay_order_id: { type: string }
+              razorpay_payment_id: { type: string }
+              razorpay_signature: { type: string }
+    responses:
+      '200': { description: The booking after asking Razorpay }
+      '400': { description: Not the order of this booking }
+      '401': { description: Signature not valid }
+/public/bookings/{reference}/pass.png:
+  get:
+    summary: The pass as a picture
+    tags: [Website]
+    parameters:
+      - {
+          name: reference,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid }
+        }
+    responses:
+      '200': { description: PNG }
+      '404': { description: Not found, or not paid }
+/public/payments/razorpay/webhook:
+  post:
+    summary: Razorpay webhook
+    tags: [Website]
+    description: A hint only. The order is read again from Razorpay.
+    responses:
+      '200': { description: Received }
+/bookings:
+  get:
+    summary: List bookings with totals
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - { name: status, in: query, schema: { type: string } }
+      - { name: pass, in: query, schema: { type: string } }
+      - { name: search, in: query, schema: { type: string } }
+      - { name: page, in: query, schema: { type: integer } }
+      - { name: pageSize, in: query, schema: { type: integer } }
+    responses:
+      '200': { description: Bookings }
+/bookings/{reference}:
+  get:
+    summary: One booking with payment and messages
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - {
+          name: reference,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid }
+        }
+    responses:
+      '200': { description: The booking }
+      '404': { description: Not found }
+/bookings/{reference}/status:
+  put:
+    summary: Confirm or cancel
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - {
+          name: reference,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid }
+        }
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status: { type: string, enum: [confirmed, cancelled] }
+    responses:
+      '200': { description: The booking }
+      '409': { description: Not allowed now }
+/bookings/{reference}/whatsapp:
+  post:
+    summary: Send the pass again
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - {
+          name: reference,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid }
+        }
+    responses:
+      '200': { description: Sent }
+      '409': { description: Not confirmed or already on its way }
+      '502': { description: MSG91 refused it }
+      '503': { description: WhatsApp not set up }

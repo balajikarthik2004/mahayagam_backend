@@ -1,0 +1,15 @@
+PublicBooking:
+  type: object
+  properties:
+    reference: { type: string, format: uuid }
+    pass: { type: string, enum: [deepam, rudra, maha] }
+    passName: { type: string }
+    quantity: { type: integer }
+    total: { type: integer, description: Paise }
+    status: { type: string, enum: [pending, confirmed, cancelled] }
+    order:
+      type: object
+      description: Only while there is something to pay
+      properties:
+        id: { type: string }
+        key: { type: string, description: Razorpay publishable key }
