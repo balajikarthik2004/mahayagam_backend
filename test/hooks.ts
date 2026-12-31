@@ -21,7 +21,7 @@ before(async function () {
 beforeEach(async () => {
   await passesSettled();
   await sequelize.query(
-    'TRUNCATE "Audits", "SponsorEnquiries", "WhatsAppMessages", "Payments", "Bookings", "Users" RESTART IDENTITY CASCADE'
+    'TRUNCATE "Audits", "Nominations", "SponsorEnquiries", "WhatsAppMessages", "Payments", "Bookings", "Users" RESTART IDENTITY CASCADE'
   );
   for (const account of [ADMIN, GATE]) {
     await User.create({

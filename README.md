@@ -54,6 +54,7 @@ A cancelled booking is never revived. If money arrives for one, the audit row is
 | `Payments`         | The Razorpay order of each booking                   |
 | `WhatsAppMessages` | Every attempt to send a pass                         |
 | `SponsorEnquiries` | Brands that asked for the sponsor details            |
+| `Nominations`      | Creators put forward for the awards                  |
 | `Users`            | Staff accounts                                       |
 | `Audits`           | Who changed what                                     |
 
@@ -85,6 +86,6 @@ src/
   payments/        the Razorpay client
   notifications/   the WhatsApp message, the pass picture, sponsor email
   actions/         booking, payment, sending and the every-minute check
-  endpoints/       auth, booking, checkIn, sponsor: routes, validators, handlers, docs
+  endpoints/       auth, booking, checkIn, nomination, sponsor: routes, validators, handlers, docs
 test/              API tests over HTTP
 ```
