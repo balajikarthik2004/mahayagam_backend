@@ -34,6 +34,8 @@ export function createServer(): Server {
   return new Server({
     globalMiddleware: [
       ...securityMiddleware(),
+      // Public liveness check alongside the engine's default /heartbeat.
+      middleware.healthCheck('/health'),
       // Off in production: it would publish the shape of every staff route.
       ...(flag(process.env.API_DOCS_ENABLED, !production)
         ? [middleware.swaggerDocs()]
