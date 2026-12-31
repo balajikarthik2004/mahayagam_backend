@@ -42,6 +42,28 @@ export const SPONSOR_TIERS = [
   'Community partner'
 ] as const;
 
+/** The award categories. The same list as `frontend/awards/index.html`. */
+export const AWARD_CATEGORIES = [
+  'Spiritual Photographer',
+  'Temple Vlogger',
+  'Storyteller',
+  'Devotional Singer or Musician',
+  'Devotional Artist or Dancer',
+  'Scripture and Wisdom Educator',
+  'Rituals and Festivals Creator',
+  'Young Spiritual Creator',
+  'Other spiritual content'
+] as const;
+
+export const FOLLOWER_RANGES = [
+  'Under 10K',
+  '10K to 50K',
+  '50K to 1 lakh',
+  '1 lakh to 5 lakh',
+  '5 lakh to 10 lakh',
+  'Over 10 lakh'
+] as const;
+
 export function findPass(id: string): Pass | undefined {
   return PASSES.find((pass) => pass.id === id);
 }

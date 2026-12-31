@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import { sequelize } from 'node-server-engine';
 import { down, up } from 'db/migrations/20261229090000-create-tables';
+import * as nominations from 'db/migrations/20261231090000-create-nominations';
 import { Booking } from 'db';
 import { bookPaid } from './helpers';
 
@@ -17,6 +18,7 @@ describe('The database', () => {
     expect(await tables()).to.deep.equal([
       'Audits',
       'Bookings',
+      'Nominations',
       'Payments',
       'SponsorEnquiries',
       'Users',
@@ -39,10 +41,12 @@ describe('The database', () => {
 
   it('can be taken down and built again', async () => {
     const queryInterface = sequelize.getQueryInterface();
+    await nominations.down(queryInterface);
     await down(queryInterface);
     const left = await tables();
     await up(queryInterface);
+    await nominations.up(queryInterface);
     expect(left).to.deep.equal([]);
-    expect(await tables()).to.have.length(6);
+    expect(await tables()).to.have.length(7);
   });
 });

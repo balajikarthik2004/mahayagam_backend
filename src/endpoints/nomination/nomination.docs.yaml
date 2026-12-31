@@ -1,0 +1,55 @@
+/public/nominations:
+  post:
+    summary: Nominate a creator for the awards
+    tags: [Website]
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [entryType, name, handle, category, city, phone]
+            properties:
+              entryType: { type: string, enum: [self, other] }
+              name: { type: string, description: The creator }
+              handle: { type: string }
+              category: { type: string }
+              followers: { type: string }
+              city: { type: string }
+              phone:
+                { type: string, description: WhatsApp number of the sender }
+              email: { type: string }
+              link: { type: string }
+              nominatorName: { type: string, description: Needed for other }
+    responses:
+      '201': { description: Saved }
+      '200': { description: Already saved }
+      '400': { description: Details not valid }
+/nominations:
+  get:
+    summary: List nominations
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - { name: status, in: query, schema: { type: string } }
+      - { name: category, in: query, schema: { type: string } }
+      - { name: page, in: query, schema: { type: integer } }
+      - { name: pageSize, in: query, schema: { type: integer } }
+    responses:
+      '200': { description: Nominations }
+/nominations/{id}:
+  put:
+    summary: Mark as shortlisted or closed
+    tags: [Office]
+    security: [{ bearerAuth: [] }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status: { type: string, enum: [new, shortlisted, closed] }
+    responses:
+      '200': { description: The nomination }
+      '404': { description: Not found }

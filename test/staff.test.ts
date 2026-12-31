@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { Audit, Booking, SponsorEnquiry, User } from 'db';
+import { Audit, Booking, Nomination, SponsorEnquiry, User } from 'db';
 import { ADMIN, book, bookPaid, call, GATE, signIn } from './helpers';
 
 const UNKNOWN = '3f2b8c1e-7a4d-4e6b-9c0f-1d2e3f4a5b6c';
@@ -36,7 +36,9 @@ describe('Staff sign-in', () => {
       ['POST', `/bookings/${reference}/whatsapp`],
       ['DELETE', `/check-in/${reference}`],
       ['GET', '/sponsors'],
-      ['PUT', '/sponsors/1', { status: 'closed' }]
+      ['PUT', '/sponsors/1', { status: 'closed' }],
+      ['GET', '/nominations'],
+      ['PUT', '/nominations/1', { status: 'closed' }]
     ];
     for (const [method, path, body] of routes) {
       expect((await call(method, path, body)).status, path).to.equal(401);
@@ -247,6 +249,98 @@ describe('Sponsors', () => {
     expect(updated.body.status).to.equal('contacted');
     expect(
       (await call('PUT', '/sponsors/999', { status: 'closed' }, token)).status
+    ).to.equal(404);
+  });
+});
+
+describe('Award nominations', () => {
+  const entry = {
+    entryType: 'self',
+    name: 'Meena  Iyer',
+    handle: '@meena.sings',
+    category: 'Devotional Singer or Musician',
+    followers: '10K to 50K',
+    city: 'Hosur',
+    phone: '+91 98765 43210',
+    email: 'Meena@Site.in',
+    link: 'https://instagram.com/reel/abc'
+  };
+  const send = (change: object = {}) =>
+    call('POST', '/public/nominations', { ...entry, ...change });
+
+  it('keeps one entry however often the button is pressed', async () => {
+    const answers = await Promise.all(Array.from({ length: 4 }, () => send()));
+    expect(answers.map((a) => a.status).sort()).to.deep.equal([
+      200, 200, 200, 201
+    ]);
+    expect(await Nomination.count()).to.equal(1);
+  });
+
+  it('accepts an entry with only what is needed', async () => {
+    const { status } = await send({ followers: '', email: '', link: '' });
+    expect(status).to.equal(201);
+    const saved = await Nomination.findOne();
+    expect(saved).to.include({ followers: null, email: null, link: null });
+  });
+
+  it('refuses details that are missing or wrong', async () => {
+    for (const change of [
+      { entryType: 'x' },
+      { name: ' ' },
+      { handle: '' },
+      { category: 'x' },
+      { followers: 'x' },
+      { city: ['a', 'b'] },
+      { phone: '12345' },
+      { email: 'a@b' },
+      { link: 'javascript:alert(1)' },
+      { link: 'instagram.com/x' },
+      { entryType: 'other' },
+      { entryType: 'other', nominatorName: ' ' }
+    ]) {
+      expect((await send(change)).status, JSON.stringify(change)).to.equal(400);
+    }
+    expect(await Nomination.count()).to.equal(0);
+  });
+
+  it('is listed and shortlisted by the office', async () => {
+    const token = await signIn(ADMIN);
+    await send();
+    await send({ entryType: 'other', handle: '@b', nominatorName: 'Ravi' });
+    const { body } = await call('GET', '/nominations', undefined, token);
+    expect(body.total).to.equal(2);
+    expect(body.nominations[0]).to.include({
+      entryType: 'other',
+      nominatorName: 'Ravi',
+      email: null
+    });
+    expect(body.nominations[1]).to.include({
+      name: 'Meena Iyer',
+      phone: '9876543210',
+      email: 'meena@site.in',
+      nominatorName: null,
+      status: 'new'
+    });
+    const updated = await call(
+      'PUT',
+      `/nominations/${body.nominations[1].id}`,
+      { status: 'shortlisted' },
+      token
+    );
+    expect(updated.body.status).to.equal('shortlisted');
+    expect(await Audit.count({ where: { entityType: 'Nomination' } })).to.equal(
+      1
+    );
+    const shortlisted = await call(
+      'GET',
+      '/nominations?status=shortlisted',
+      undefined,
+      token
+    );
+    expect(shortlisted.body.total).to.equal(1);
+    expect(
+      (await call('PUT', '/nominations/999', { status: 'closed' }, token))
+        .status
     ).to.equal(404);
   });
 });

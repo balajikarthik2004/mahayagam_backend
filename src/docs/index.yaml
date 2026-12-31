@@ -3,8 +3,8 @@ info:
   title: Mahayagam 2.0 booking service
   version: 1.0.0
   description: >
-    Pass bookings, Razorpay payments, WhatsApp passes, the gate, and sponsor
-    enquiries. Amounts are in paise.
+    Pass bookings, Razorpay payments, WhatsApp passes, the gate, sponsor
+    enquiries, and award nominations. Amounts are in paise.
 servers:
   - url: /
 components:

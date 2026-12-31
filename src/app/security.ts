@@ -97,6 +97,14 @@ export const securityMiddleware = (): Array<
     })
   },
   {
+    path: '/public/nominations',
+    middleware: limiter({
+      minutes: 60,
+      max: 20,
+      message: 'Too many nominations from here. Please try again later.'
+    })
+  },
+  {
     // An open payment is asked about every 4 seconds, and many visitors share one
     // address on college Wi-Fi or a mobile network.
     // Razorpay sends every event from a few addresses; it has its own limit.
